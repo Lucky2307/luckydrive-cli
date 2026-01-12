@@ -40,7 +40,9 @@ module.exports = defineConfig([
       "react/react-in-jsx-scope": "off",
       "import/extensions": "off",
       semi: ["error", "always"],
-      quotes: ["error", "single"]
+      quotes: ["error", "single"],
+      indent: ["error", 2],
+      "object-curly-spacing": ["error", "always"]
     },
   },
 ]);

@@ -1,5 +1,6 @@
 import { parseArgs } from 'util';
 import { login, logout } from './login';
+import { upload } from './upload';
 
 const { positionals } = parseArgs({
   args: Bun.argv,
@@ -9,7 +10,8 @@ const { positionals } = parseArgs({
 
 const commandList = {
   login,
-  logout
+  logout,
+  upload
 };
 
 type Command = keyof typeof commandList;
