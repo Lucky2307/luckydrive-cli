@@ -3,7 +3,7 @@
   "module": "index.ts",
   "type": "module",
   "scripts": {
-    "build": "bun build ./src/cli.ts --compile --outfile luckydrive-cli"
+    "build": "bun build ./src/cli.ts --compile --production --minify --outfile luckydrive-cli"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",

@@ -7,7 +7,11 @@ export const upload = async (filePath: string) => {
   const video = Bun.file(filePath);
   if (!await video.exists()) throw new Error('File doesn\'t exist');
   if (video.type !== 'video/mp4') throw new Error('Invalid file type');
-  
+ 
+  const credentials = await keytar.findCredentials('LuckyDrive');
+  if (credentials.length == 0) return console.log('Credentials not found, use login command');
+  const token = credentials[0].password; 
+
   const proc = spawn([
     '.dist/ffmpeg.exe',
     '-i', filePath,
@@ -27,9 +31,6 @@ export const upload = async (filePath: string) => {
   const duration = Math.ceil(parseInt(h) * 3600 + parseInt(m) * 60 + parseFloat(s));
 
   const thumbnailBuffer = await new Response(proc.stdout!).arrayBuffer();
-
-  const credentials = await keytar.findCredentials('LuckyDrive');
-  const token = credentials[0].password;
   
   const uploadResponse = await fetch(`${process.env.API_ENDPOINT}/api/upload`, {
     method: 'POST',

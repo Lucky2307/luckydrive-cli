@@ -16,10 +16,23 @@ const commandList = {
 
 type Command = keyof typeof commandList;
 
-const [, , command, parameter] = positionals;
+const main = async () => {
+  const [, , command, parameter] = positionals;
+  
+  try {
+    if (!command) return printHelp();
+    await commandList[command as Command](parameter);
+  } catch {
+    console.log('Error');
+  }
+};
 
-try {
-  await commandList[command as Command](parameter);
-} catch (err) {
-  console.log((err as Error).message);
-}
+const printHelp = () => {
+  console.log(`usage: luckydrive-cli <command> <arg>
+    login
+    logout
+    upload
+    `);
+};
+
+main();
