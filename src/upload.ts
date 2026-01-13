@@ -1,21 +1,21 @@
-import ffmpegPath from 'ffmpeg-static';
 import { spawn } from 'bun';
 import keytar from 'keytar';
 import path from 'path';
+import yoctoSpinner from 'yocto-spinner';
 
 export const upload = async (filePath: string) => {
   const video = Bun.file(filePath);
+  if (!await video.exists()) throw new Error('File doesn\'t exist');
   if (video.type !== 'video/mp4') throw new Error('Invalid file type');
   
   const proc = spawn([
-  ffmpegPath!,
-  '-ss', '1',
-  '-i', filePath,
-  '-vf', 'thumbnail,scale=320:-1',
-  '-frames:v', '1',
-  '-f', 'image2pipe',
-  '-vcodec', 'mjpeg',
-  'pipe:1',
+    '.dist/ffmpeg.exe',
+    '-i', filePath,
+    '-vf', 'thumbnail,scale=320:-1',
+    '-frames:v', '1',
+    '-f', 'image2pipe',
+    '-vcodec', 'mjpeg',
+    'pipe:1',
   ],
   {
     stdout: 'pipe',
@@ -47,7 +47,7 @@ export const upload = async (filePath: string) => {
   
   const { videoId, videoUploadUrl, thumbnailUploadUrl } = uploadResponseBody;
 
-  console.log('Uploading files...');
+  const uploadSpinner = yoctoSpinner({ text: 'Uploading files...' }).start();
   const [videoResult, thumbnailResult] = await Promise.all([
     fetch(videoUploadUrl, { method: 'PUT', body: Bun.file(filePath) }),
     fetch(thumbnailUploadUrl, { method: 'PUT', body: thumbnailBuffer }),
@@ -71,6 +71,6 @@ export const upload = async (filePath: string) => {
 
   if (insertResponse.status !== 200) return console.log(`Upload failed: ${insertResponse.statusText}`);
 
-  console.log('Upload success, link copied to clipboard');
+  uploadSpinner.success('Upload success');
   console.log((await insertResponse.json()).videoUrl);
 };
